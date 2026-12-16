@@ -454,6 +454,14 @@ main > section:nth-of-type(even) {
 .project-section p {
   max-width: 68ch;
 }
+.project-section ul,
+.project-section ol {
+  max-width: 68ch;
+  margin: 0 0 1em;
+  padding-left: 1.4em;
+  color: var(--ink-soft);
+}
+.project-section li { margin-bottom: 0.4em; }
 
 .media-grid {
   display: grid;
