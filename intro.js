@@ -28,7 +28,7 @@
   const leads = electrodes.map((el) => ({
     el,
     key: el.dataset.lead,
-    side: el.dataset.lead === 'pos' ? 0.18 : 0.82,
+    side: el.dataset.lead === 'neg' ? 0.18 : 0.82, // − starts under the SA node, + under the apex
     pos: null,          // {fx, fy} as a fraction of the viewport, once moved
     node: null,         // attached node element
   }));
@@ -135,8 +135,10 @@
       el.classList.remove('is-dragging');
       nodes.forEach((n) => n.classList.remove('is-hot'));
       const node = nearestFree(currentPoint(lead), SNAP);
-      if (node) {
+      if (node && node.dataset.accepts === lead.key) {
         attach(lead, node);
+      } else if (node) {
+        reject(lead, node);
       } else if (moved) {
         // Dropped somewhere else: let the lead fall back to its resting spot.
         lead.pos = null;
@@ -147,19 +149,60 @@
     el.addEventListener('pointerup', release);
     el.addEventListener('pointercancel', release);
 
-    // Keyboard: Enter/Space on an electrode clips it to the next free node.
+    // Keyboard: Enter/Space on an electrode clips it to its correct node.
     el.addEventListener('click', (e) => {
       if (e.detail !== 0 || lead.node || done) return;
-      const node = freeNodes()[0];
+      const node = freeNodes().find((n) => n.dataset.accepts === lead.key);
       if (node) attach(lead, node);
     });
   });
+
+  // Wrong polarity: the node sparks, the heart twitches and the lead springs back.
+  function reject(lead, node) {
+    status.textContent = `Wrong spot for the ${lead.key === 'pos' ? 'positive' : 'negative'} electrode. Try the other one.`;
+    node.classList.remove('is-wrong');
+    node.getBoundingClientRect(); // restart the flash if it is already running
+    node.classList.add('is-wrong');
+    setTimeout(() => node.classList.remove('is-wrong'), 600);
+    lead.el.classList.add('is-rejected');
+    setTimeout(() => lead.el.classList.remove('is-rejected'), 500);
+
+    if (!reduceMotion) {
+      const c = center(node);
+      for (let i = 0; i < 9; i++) {
+        const spark = document.createElement('span');
+        spark.className = 'intro-spark';
+        const angle = (i / 9) * Math.PI * 2 + Math.random() * 0.5;
+        const dist = 42 + Math.random() * 34;
+        spark.style.left = c.x + 'px';
+        spark.style.top = c.y + 'px';
+        spark.style.setProperty('--dx', Math.cos(angle) * dist + 'px');
+        spark.style.setProperty('--dy', Math.sin(angle) * dist + 'px');
+        spark.style.setProperty('--rot', (angle * 180) / Math.PI + 'deg');
+        intro.appendChild(spark);
+        setTimeout(() => spark.remove(), 500);
+      }
+      intro.classList.remove('is-twitch');
+      intro.getBoundingClientRect();
+      intro.classList.add('is-twitch');
+      setTimeout(() => intro.classList.remove('is-twitch'), 300);
+    }
+
+    // Hold a beat on the node so the spark reads, then spring back.
+    draw(lead, center(node));
+    setTimeout(() => {
+      if (lead.node) return;
+      lead.pos = null;
+      lead.el.classList.add('is-returning');
+      animateWireBack(lead);
+    }, reduceMotion ? 0 : 260);
+  }
 
   function animateWireBack(lead) {
     const start = performance.now();
     const from = center(lead.el);
     function step(t) {
-      const k = Math.min((t - start) / 350, 1);
+      const k = Math.min((t - start) / 450, 1);
       const to = restPoint(lead);
       const ease = 1 - Math.pow(1 - k, 3);
       const p = { x: from.x + (to.x - from.x) * ease, y: from.y + (to.y - from.y) * ease };

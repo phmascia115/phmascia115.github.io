@@ -20,20 +20,20 @@
 </head>
 <body>
 
-<div id="intro" class="intro is-booting" role="dialog" aria-modal="true" aria-label="Intro: drag the two electrodes onto the heart to restart it">
+<div id="intro" class="intro is-booting" role="dialog" aria-modal="true" aria-label="Intro: drag the two electrodes onto the heart to restart it. Negative goes on the SA node, positive on the apex.">
   <div class="intro-stage">
     <div class="intro-heart-wrap">
       <img class="intro-heart" src="images/heart-still.webp" data-beating="images/heart-beating-transparent.webp" alt="Illustration of a heart that is not beating" draggable="false">
-      <span class="intro-node" data-node="sa" data-name="the SA node" style="left:25%;top:38%"></span>
-      <span class="intro-node" data-node="apex" data-name="the apex" style="left:82%;top:79%"></span>
+      <span class="intro-node" data-node="sa" data-accepts="neg" data-name="the SA node" style="left:25%;top:38%"></span>
+      <span class="intro-node" data-node="apex" data-accepts="pos" data-name="the apex" style="left:82%;top:79%"></span>
     </div>
     <svg class="intro-ecg" viewBox="0 0 600 80" preserveAspectRatio="none" aria-hidden="true"><path d="M 0 40 H 600"/></svg>
     <p class="intro-callout" aria-hidden="true"><span class="callout-charge">Charging…</span> <span class="callout-clear">Clear!</span></p>
     <p class="intro-status visually-hidden" aria-live="polite"></p>
   </div>
   <svg class="intro-wires" aria-hidden="true"><path class="wire-pos"/><path class="wire-neg"/></svg>
-  <button type="button" class="intro-electrode" data-lead="pos" aria-label="Positive electrode. Press Enter to attach.">+</button>
   <button type="button" class="intro-electrode" data-lead="neg" aria-label="Negative electrode. Press Enter to attach.">−</button>
+  <button type="button" class="intro-electrode" data-lead="pos" aria-label="Positive electrode. Press Enter to attach.">+</button>
   <div class="intro-flash"></div>
   <button type="button" class="intro-skip" aria-label="Skip intro">×</button>
 </div>

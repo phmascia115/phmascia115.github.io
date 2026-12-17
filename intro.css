@@ -93,6 +93,50 @@ html.intro-on .intro {
 .intro-skip { transition: opacity 0.6s ease 2s, border-color 0.3s ease, color 0.3s ease; }
 .intro.is-booting .intro-skip { opacity: 0; }
 
+/* Wrong electrode on a node: red flash, sparks, a small twitch */
+.intro-node.is-wrong {
+  border-color: #C0392B;
+  background: rgba(192, 57, 43, 0.4);
+  animation: intro-node-wrong 0.4s ease;
+}
+.intro-node.is-wrong::after { border-color: #C0392B; }
+@keyframes intro-node-wrong {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  50% { transform: translateX(4px); }
+  75% { transform: translateX(-2px); }
+}
+.intro-spark {
+  position: absolute;
+  width: 14px;
+  height: 3px;
+  margin: -1.5px 0 0 -7px;
+  z-index: 2;
+  border-radius: 1px;
+  background: #F2C14E;
+  box-shadow: 0 0 6px #F2C14E;
+  pointer-events: none;
+  transform: rotate(var(--rot));
+  animation: intro-spark 0.5s ease-out forwards;
+}
+@keyframes intro-spark {
+  to {
+    transform: translate(var(--dx), var(--dy)) rotate(var(--rot)) scaleX(0.3);
+    opacity: 0;
+  }
+}
+.intro-electrode.is-rejected {
+  border-color: #E74C3C;
+  box-shadow: 0 0 0 4px rgba(231, 76, 60, 0.35), 0 0 18px rgba(242, 193, 78, 0.9);
+  animation: intro-node-wrong 0.4s ease;
+}
+.intro.is-twitch .intro-heart-wrap { animation: intro-twitch 0.25s ease-out; }
+@keyframes intro-twitch {
+  0%, 100% { transform: translate(0, 0); }
+  30% { transform: translate(-3px, 1px) scale(1.015); }
+  60% { transform: translate(2px, -1px); }
+}
+
 /* Monitor strip */
 .intro-ecg {
   width: min(560px, 86vw);
@@ -181,7 +225,6 @@ html.intro-on .intro {
 .intro-electrode:hover { transform: scale(1.08); }
 .intro-electrode.is-dragging { cursor: grabbing; transform: scale(1.15); }
 .intro-electrode.is-attached { cursor: default; transform: scale(0.8); }
-.intro-electrode.is-returning { transition: left 0.35s ease, top 0.35s ease, transform 0.15s ease; }
 .intro-electrode:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
 
 .intro-skip {
@@ -239,6 +282,7 @@ html.intro-on .intro {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .intro-node.is-wrong, .intro-electrode.is-rejected { animation: none; }
   .intro-heart-wrap, .intro-node, .intro-skip { transition: none; }
   .intro-node::after,
   .intro.is-shocking .intro-heart-wrap,
