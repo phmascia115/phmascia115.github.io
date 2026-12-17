@@ -19,6 +19,9 @@
   const skip = intro.querySelector('.intro-skip');
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const SNAP = 52; // px: how close an electrode must be dropped to a node
+  // Which electrode each stimulation site takes (ECG Lead II: − at the SA node, + at the apex).
+  const ACCEPTS = { sa: 'neg', apex: 'pos' };
+  const accepts = (node) => ACCEPTS[node.dataset.node];
 
   // Preload the beating heart so it starts the instant the shock lands.
   const beating = new Image();
@@ -135,7 +138,7 @@
       el.classList.remove('is-dragging');
       nodes.forEach((n) => n.classList.remove('is-hot'));
       const node = nearestFree(currentPoint(lead), SNAP);
-      if (node && node.dataset.accepts === lead.key) {
+      if (node && accepts(node) === lead.key) {
         attach(lead, node);
       } else if (node) {
         reject(lead, node);
@@ -152,7 +155,7 @@
     // Keyboard: Enter/Space on an electrode clips it to its correct node.
     el.addEventListener('click', (e) => {
       if (e.detail !== 0 || lead.node || done) return;
-      const node = freeNodes().find((n) => n.dataset.accepts === lead.key);
+      const node = freeNodes().find((n) => accepts(n) === lead.key);
       if (node) attach(lead, node);
     });
   });
