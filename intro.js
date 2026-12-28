@@ -239,9 +239,7 @@
   const SWEEPS = 2;    // passes before the site appears
 
   function drawRhythm() {
-    // About one beat per 180px of monitor, so beats keep their shape on a narrow strip.
-    const px = parseFloat(ecg.ownerSVGElement.style.width) || ecg.ownerSVGElement.getBoundingClientRect().width;
-    ecg.setAttribute('d', ecgPath(Math.max(1, Math.min(3, Math.round(px / 180)))));
+    ecg.setAttribute('d', ecgPath(3));
     if (reduceMotion) return;
     const len = ecg.getTotalLength();
     ecg.style.strokeDasharray = len;
@@ -258,44 +256,12 @@
 
 
   // ---- Shock, revive, enter ----
-  // Once both leads are on, fit the monitor trace into the gap between the two wires.
-  function fitEcg() {
-    const svg = ecg.ownerSVGElement;
-    svg.style.transition = 'none';
-    svg.style.width = '';
-    svg.style.transform = '';
-    if (!leads.every((l) => l.node)) return;
-    const full = svg.getBoundingClientRect();
-    const cx = full.left + full.width / 2;
-    const top = full.top - 8, bottom = full.bottom + 8;
-    const GAP = 18;
-    let left = full.left - GAP, right = full.right + GAP;
-    Object.values(wires).forEach((w) => {
-      const len = w.getTotalLength();
-      for (let i = 0; i <= 160; i++) {
-        const pt = w.getPointAtLength((len * i) / 160);
-        if (pt.y < top || pt.y > bottom) continue;
-        if (pt.x < cx) left = Math.max(left, pt.x);
-        else right = Math.min(right, pt.x);
-      }
-    });
-    const width = Math.max(120, Math.floor(right - left - GAP * 2));
-    if (width >= full.width) return;
-    const shift = Math.round((left + right) / 2 - cx);
-    svg.style.width = full.width + 'px';
-    svg.getBoundingClientRect(); // commit the full width so the shrink animates
-    svg.style.transition = reduceMotion ? 'none' : 'width 0.5s ease, transform 0.5s ease';
-    svg.style.width = width + 'px';
-    svg.style.transform = `translateX(${shift}px)`;
-  }
-
   function shock() {
     done = true;
     // Charging… → Clear! (hands off) → shock → rhythm.
     const CHARGE = reduceMotion ? 500 : 900;  // "Charging…" on its own
     const CLEAR = reduceMotion ? 500 : 700;   // "Clear!" before the jolt lands
     status.textContent = 'Charging…';
-    fitEcg();
     intro.classList.add('is-charging');
     setTimeout(() => {
       status.textContent = 'Clear!';
@@ -323,7 +289,7 @@
     setTimeout(() => {
       root.classList.remove('intro-on');
       intro.remove();
-      window.removeEventListener('resize', onResize);
+      window.removeEventListener('resize', drawAll);
       document.removeEventListener('keydown', onKey);
     }, reduceMotion ? 50 : 800);
   }
@@ -374,8 +340,7 @@
 
   skip.addEventListener('click', () => { done = true; finish(false); });
   document.addEventListener('keydown', onKey);
-  function onResize() { drawAll(); fitEcg(); }
-  window.addEventListener('resize', onResize);
+  window.addEventListener('resize', drawAll);
 
   // ---- Power-on: flatline draws in, heart pulls back into focus, nodes appear, leads rise ----
   function powerOn() {
